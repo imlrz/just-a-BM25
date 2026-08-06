@@ -52,7 +52,7 @@ def score_documents(
 
     document_count = len(documents)
     scores: list[float] = []
-    for frequencies, length in zip(term_frequencies, lengths, strict=True):
+    for frequencies, length in zip(term_frequencies, lengths):
         score = 0.0
         length_normalization = k1 * (1 - b + b * length / average_length)
         for term, query_frequency in query_terms.items():

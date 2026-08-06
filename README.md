@@ -57,7 +57,8 @@ curl -X POST http://localhost:8000/v1/memories/add \
 
 ## Search
 
-`options` 会被正常接收，但最小实现只用原始 `query` 做 BM25 检索。
+`options` 会被正常接收，但最小实现只用原始 `query` 做 BM25 检索。`top_k`
+默认为 `30`，也可以在请求中显式覆盖。
 
 ```bash
 curl -X POST http://localhost:8000/v1/memories/search \
@@ -66,7 +67,7 @@ curl -X POST http://localhost:8000/v1/memories/search \
     "query": "What is my favorite fruit?",
     "options": ["A. Apple", "B. Dragon fruit"],
     "user_id": "eval:run-1:locomo:conv-0",
-    "top_k": 100
+    "top_k": 30
   }'
 ```
 

@@ -42,7 +42,7 @@ class SearchRequest(BaseModel):
     query: str = Field(min_length=1)
     options: list[str] | None = None
     user_id: str = Field(min_length=1)
-    top_k: int = Field(ge=1, le=1000)
+    top_k: int = Field(default=30, ge=1, le=1000)
 
 
 class MemoryResult(BaseModel):

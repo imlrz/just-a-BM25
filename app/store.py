@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from app.bm25 import score_documents
@@ -68,7 +68,7 @@ class MemoryStore:
         session_id: str,
         messages: list[MessageToStore],
     ) -> None:
-        now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         rows = [
             (
                 f"mem_{uuid.uuid4().hex}",
@@ -94,7 +94,7 @@ class MemoryStore:
                 rows,
             )
 
-    def search(self, *, user_id: str, query: str, top_k: int) -> list[SearchResult]:
+    def search(self, *, user_id: str, query: str, top_k: int = 30) -> list[SearchResult]:
         with self._connect() as connection:
             rows = connection.execute(
                 """
@@ -108,7 +108,7 @@ class MemoryStore:
 
         scores = score_documents(query, [row["content"] for row in rows])
         ranked = sorted(
-            zip(rows, scores, strict=True),
+            zip(rows, scores),
             key=lambda item: item[1],
             reverse=True,
         )
@@ -133,7 +133,7 @@ def _created_at(timestamp_ms: int | None, fallback: str) -> str:
     if timestamp_ms is None:
         return fallback
     try:
-        return datetime.fromtimestamp(timestamp_ms / 1000, tz=UTC).isoformat().replace(
+        return datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc).isoformat().replace(
             "+00:00", "Z"
         )
     except (OverflowError, OSError, ValueError):

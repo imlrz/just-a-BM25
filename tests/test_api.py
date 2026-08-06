@@ -1,6 +1,11 @@
 from fastapi.testclient import TestClient
 
-from app.main import create_app
+from app.main import SearchRequest, create_app
+
+
+def test_search_defaults_to_top_30():
+    payload = SearchRequest(query="favorite fruit", user_id="alice")
+    assert payload.top_k == 30
 
 
 def test_add_search_and_user_isolation(tmp_path):
