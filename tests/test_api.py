@@ -1,11 +1,29 @@
 from fastapi.testclient import TestClient
 
-from app.main import SearchRequest, create_app
+from app.main import create_app
 
 
-def test_search_defaults_to_top_30():
-    payload = SearchRequest(query="favorite fruit", user_id="alice")
-    assert payload.top_k == 30
+def test_search_requires_top_k(tmp_path):
+    client = TestClient(create_app(tmp_path / "memories.db"))
+    response = client.post(
+        "/v1/memories/search",
+        json={"query": "favorite fruit", "user_id": "alice"},
+    )
+    assert response.status_code == 422
+
+
+def test_add_rejects_empty_content(tmp_path):
+    client = TestClient(create_app(tmp_path / "memories.db"))
+    response = client.post(
+        "/v1/memories/add",
+        json={
+            "request_id": "empty-content",
+            "messages": [{"role": "user", "content": ""}],
+            "user_id": "alice",
+            "session_id": "session-1",
+        },
+    )
+    assert response.status_code == 422
 
 
 def test_add_search_and_user_isolation(tmp_path):
