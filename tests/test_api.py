@@ -26,6 +26,34 @@ def test_add_rejects_empty_content(tmp_path):
     assert response.status_code == 422
 
 
+def test_add_accepts_arbitrary_non_empty_role(tmp_path):
+    client = TestClient(create_app(tmp_path / "memories.db"))
+    response = client.post(
+        "/v1/memories/add",
+        json={
+            "request_id": "system-message",
+            "messages": [{"role": "system", "content": "Persistent instructions."}],
+            "user_id": "alice",
+            "session_id": "session-1",
+        },
+    )
+    assert response.status_code == 200
+
+
+def test_add_rejects_empty_role(tmp_path):
+    client = TestClient(create_app(tmp_path / "memories.db"))
+    response = client.post(
+        "/v1/memories/add",
+        json={
+            "request_id": "empty-role",
+            "messages": [{"role": "", "content": "Memory text."}],
+            "user_id": "alice",
+            "session_id": "session-1",
+        },
+    )
+    assert response.status_code == 422
+
+
 def test_add_search_and_user_isolation(tmp_path):
     client = TestClient(create_app(tmp_path / "memories.db"))
 

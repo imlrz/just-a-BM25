@@ -15,7 +15,7 @@ from app.store import MemoryStore, MessageToStore
 class Message(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    role: Literal["user", "assistant"]
+    role: str = Field(min_length=1)
     content: str = Field(min_length=1)
     timestamp: int | None = None
 
