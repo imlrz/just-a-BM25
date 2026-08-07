@@ -16,7 +16,7 @@ class Message(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     role: Literal["user", "assistant"]
-    content: str
+    content: str = Field(min_length=1)
     timestamp: int | None = None
 
 
@@ -42,7 +42,7 @@ class SearchRequest(BaseModel):
     query: str = Field(min_length=1)
     options: list[str] | None = None
     user_id: str = Field(min_length=1)
-    top_k: int = Field(default=30, ge=1, le=1000)
+    top_k: int = Field(ge=1, le=1000)
 
 
 class MemoryResult(BaseModel):
@@ -59,7 +59,7 @@ class SearchResponse(BaseModel):
 def create_app(database_path: str | Path | None = None) -> FastAPI:
     app = FastAPI(
         title="Just a BM25",
-        version="0.1.0",
+        version="0.2.0",
         description="Raw memory storage with BM25 retrieval.",
     )
     resolved_path = database_path or os.getenv("MEMORY_DB_PATH", "data/memories.db")
