@@ -11,6 +11,9 @@ from pathlib import Path
 from app.bm25 import score_documents
 
 
+MAX_SEARCH_RESULTS = 30
+
+
 @dataclass(frozen=True)
 class MessageToStore:
     role: str
@@ -112,6 +115,7 @@ class MemoryStore:
             key=lambda item: item[1],
             reverse=True,
         )
+        result_limit = min(top_k, MAX_SEARCH_RESULTS)
         return [
             SearchResult(
                 id=row["id"],
@@ -119,7 +123,7 @@ class MemoryStore:
                 score=score,
                 created_at=row["created_at"],
             )
-            for row, score in ranked[:top_k]
+            for row, score in ranked[:result_limit]
             if score > 0
         ]
 

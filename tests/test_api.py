@@ -127,3 +127,37 @@ def test_search_returns_empty_when_nothing_matches(tmp_path):
     )
     assert response.status_code == 200
     assert response.json() == {"data": []}
+
+
+def test_search_caps_results_at_30(tmp_path):
+    client = TestClient(create_app(tmp_path / "memories.db"))
+    add_response = client.post(
+        "/v1/memories/add",
+        json={
+            "request_id": "many-memories",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": f"Shared search term in memory {index}.",
+                }
+                for index in range(40)
+            ],
+            "user_id": "alice",
+            "session_id": "session-1",
+        },
+    )
+    assert add_response.status_code == 200
+
+    search_response = client.post(
+        "/v1/memories/search",
+        json={"query": "shared search term", "user_id": "alice", "top_k": 100},
+    )
+    assert search_response.status_code == 200
+    assert len(search_response.json()["data"]) == 30
+
+    smaller_search_response = client.post(
+        "/v1/memories/search",
+        json={"query": "shared search term", "user_id": "alice", "top_k": 5},
+    )
+    assert smaller_search_response.status_code == 200
+    assert len(smaller_search_response.json()["data"]) == 5

@@ -79,7 +79,7 @@ curl --fail -X POST http://localhost:8000/v1/memories/add \
 
 ## Search
 
-`query`、`user_id` 和 `top_k` 均为必填字段。`options` 可选并会被正常接收，但该 BM25 基线只使用原始 `query` 检索。正式评测传入 `top_k: 100`，返回数量绝不会超过该值。
+`query`、`user_id` 和 `top_k` 均为必填字段。`options` 可选并会被正常接收，但该 BM25 基线只使用原始 `query` 检索。正式评测传入 `top_k: 100` 时，系统仍只返回相关性最高的 30 条记忆；对于更小的 `top_k`，返回数量不会超过请求值。也就是说，实际返回上限为 `min(top_k, 30)`。
 
 ```bash
 curl --fail -X POST http://localhost:8000/v1/memories/search \
